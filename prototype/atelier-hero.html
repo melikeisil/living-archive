@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Melike — The Interactive Atelier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a designer's studio at dusk — warm, tactile, confident, never a dashboard
+   IDEA: the homepage is an atelier worktable; each object on it is one real project
+   PICTURE: a real-time 3D room — lacquered burgundy table, lilac arched windows, brass lamp
+   COLOUR and TYPE: burgundy, warm ivory, graphite, silver, soft lilac; Instrument Serif + Manrope + Plex Mono
+   LAYOUT: full-bleed scene, editorial title top-left, live labels on objects, project panel slides in */
+:root{--ink:#14111a;--ivory:#efe9df;--wine:#702d42;--wine2:#4a1626;--graphite:#2a2629;--silver:#adb6c9;--lilac:#b9b3f2;--muted:#cfc6bd}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#1b1418;color:var(--ivory);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--lilac);outline-offset:3px}
+.stage{position:relative;height:310vh}
+.sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.sticky canvas{display:block}
+.layer{position:absolute;inset:0;pointer-events:none}
+.layer button,.layer a,.layer [data-hit]{pointer-events:auto}
+.scrim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 0% 0%,rgba(20,12,16,.72),rgba(20,12,16,0) 55%),linear-gradient(0deg,rgba(20,12,16,.55),rgba(20,12,16,0) 22%)}
+.top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(18px,3.4vw,48px)}
+.brand{font-family:'Instrument Serif',serif;font-size:22px;letter-spacing:.01em}
+.brand small{font:500 12px 'IBM Plex Mono',monospace;color:var(--muted);margin-left:10px}
+.pill{background:rgba(239,233,223,.08);border:1px solid rgba(239,233,223,.28);border-radius:999px;padding:0 18px;min-height:44px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:600;font-size:14px}
+.pill:hover{background:rgba(239,233,223,.16)}
+.hero{position:absolute;left:clamp(18px,3.4vw,48px);top:clamp(92px,13vh,140px);max-width:min(560px,42vw);transition:opacity .2s linear}
+.hero h1{margin:0;font:400 clamp(44px,5vw,80px)/.98 'Instrument Serif',serif;letter-spacing:-.01em;text-wrap:balance}
+.hero h1 .line{display:block;overflow:hidden}.hero h1 .line>span{display:inline-block}
+.hero h1 em{color:var(--lilac)}
+.lede{position:absolute;left:clamp(18px,3.4vw,48px);bottom:58px;margin:0;max-width:400px;font-size:17px;color:#e9e1d7;text-shadow:0 1px 18px rgba(20,12,16,.9)}
+.hints{position:absolute;left:clamp(18px,3.4vw,48px);bottom:24px;display:flex;flex-wrap:wrap;gap:8px 18px;font:500 12px 'IBM Plex Mono',monospace;color:var(--muted);transition:opacity .3s}
+.hints span{display:flex;gap:8px;align-items:center}.hints i{width:6px;height:6px;border-radius:50%;background:var(--lilac);display:inline-block}
+.tag{position:absolute;left:0;top:0;display:flex;gap:10px;align-items:center;white-space:nowrap;border:0;background:rgba(24,16,20,.62);border:1px solid rgba(239,233,223,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:0 14px 0 8px;min-height:36px;font-size:13px;font-weight:600;transform:translate(-9999px,0);transition:background .25s,border-color .25s,opacity .3s}
+.tag b{font:500 11px 'IBM Plex Mono',monospace;color:var(--ivory);background:var(--wine);border-radius:999px;padding:3px 7px}
+.tag.on{background:rgba(112,45,66,.92);border-color:rgba(239,233,223,.6)}
+.tag.on b{background:var(--ivory);color:var(--wine)}
+.panel{position:absolute;left:clamp(18px,3.4vw,48px);top:50%;width:min(440px,38vw);transform:translate(-24px,-50%);opacity:0;visibility:hidden;transition:opacity .45s ease,transform .6s cubic-bezier(.2,.7,.1,1),visibility 0s .45s;background:rgba(22,15,19,.78);border:1px solid rgba(239,233,223,.16);border-radius:22px;padding:30px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);max-height:calc(100svh - 140px);overflow:auto}
+.panel.on{opacity:1;visibility:visible;transform:translate(0,-50%);transition:opacity .5s ease .15s,transform .7s cubic-bezier(.2,.7,.1,1) .1s,visibility 0s}
+.panel .no{margin:0;font:500 12px 'IBM Plex Mono',monospace;color:var(--lilac)}
+.panel h2{margin:8px 0 6px;font:400 54px/1 'Instrument Serif',serif}
+.panel .meta{margin:0 0 16px;font-size:13px;color:var(--muted)}
+.panel .lead{margin:0 0 18px;font-size:16px;color:#ece4da}
+.panel dl{margin:0;display:grid;gap:12px}
+.panel dt{font:500 11px 'IBM Plex Mono',monospace;color:var(--silver);text-transform:uppercase;letter-spacing:.06em}
+.panel dd{margin:2px 0 0;font-size:15px}
+.arch{display:grid;gap:8px}
+.arch div{border:1px solid rgba(185,179,242,.55);border-radius:12px;padding:10px 14px;background:rgba(185,179,242,.07)}
+.arch div b{display:block;font:500 11px 'IBM Plex Mono',monospace;color:var(--lilac);text-transform:uppercase;letter-spacing:.06em}
+.arch .arrow{border:0;background:none;padding:0;text-align:center;color:var(--lilac);font-size:13px;line-height:1}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{min-height:44px;border-radius:999px;padding:0 18px;font-weight:600;font-size:14px;border:1px solid rgba(239,233,223,.3);background:transparent}
+.btn.solid{background:var(--ivory);color:#1b1418;border-color:var(--ivory)}
+.btn.x{border-color:var(--lilac);color:var(--lilac);font-family:'IBM Plex Mono',monospace;font-weight:500}
+.btn.x[aria-pressed=true]{background:var(--lilac);color:#1b1418}
+.note{margin:14px 0 0;font:500 11px 'IBM Plex Mono',monospace;color:var(--muted)}
+.loader{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#1b1418;transition:opacity .9s ease,visibility 0s .9s}
+.loader.off{opacity:0;visibility:hidden}
+.loader p{font:400 28px 'Instrument Serif',serif;color:var(--ivory);margin:0}
+.loader small{display:block;margin-top:8px;text-align:center;font:500 11px 'IBM Plex Mono',monospace;color:var(--muted)}
+.index{position:fixed;inset:0;z-index:15;background:rgba(239,233,223,.97);color:#1b1418;display:none;overflow:auto;padding:28px clamp(18px,4vw,64px) 48px}
+.index.on{display:block}
+.index header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.index h2{margin:0;font:400 34px 'Instrument Serif',serif}
+.index ol{list-style:none;margin:0;padding:0;max-width:1100px}
+.index li{border-top:1px solid rgba(27,20,24,.2)}
+.index li:last-child{border-bottom:1px solid rgba(27,20,24,.2)}
+.index li button{width:100%;display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:18px;align-items:baseline;text-align:left;background:none;border:0;padding:22px 0;min-height:44px}
+.index li button:hover .nm{color:var(--wine)}
+.index .n{font:500 13px 'IBM Plex Mono',monospace;color:#6b5f66}
+.index .nm{font:400 clamp(30px,4.6vw,58px)/1 'Instrument Serif',serif;transition:color .2s}
+.index .k{font-size:14px;color:#5d5258;text-align:right}
+.index .btn{border-color:rgba(27,20,24,.35);color:#1b1418}
+.after{background:var(--ivory);color:#1b1418;padding:clamp(56px,8vw,120px) clamp(18px,4vw,64px)}
+.after .wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(28px,5vw,80px)}
+.after h2{margin:0;font:400 clamp(40px,5vw,72px)/1 'Instrument Serif',serif}
+.after p{color:#4d4247;max-width:420px}
+.after ol{list-style:none;margin:0;padding:0}
+.after li{border-top:1px solid rgba(27,20,24,.18)}
+.after li button{width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:16px;align-items:baseline;background:none;border:0;padding:20px 0;text-align:left;color:#1b1418}
+.after li button:hover .nm{color:var(--wine)}
+.after .nm{font:400 34px/1.05 'Instrument Serif',serif;transition:color .2s}
+.after .n{font:500 12px 'IBM Plex Mono',monospace;color:#6b5f66}
+.after .k{font-size:14px;color:#5d5258}
+.foot{max-width:1180px;margin:64px auto 0;display:flex;flex-wrap:wrap;gap:12px 28px;font-size:14px;color:#4d4247}
+.foot a{color:var(--wine)}
+.chips{display:none}
+@media (max-width:760px){
+  .hero{max-width:none;right:18px;top:78px}
+  .hero h1{font-size:40px}
+  .lede{right:18px;top:226px;bottom:auto;font-size:15px;max-width:none}
+  .brand small{display:none}
+  .tag{display:none}
+  .hints{display:none}
+  .chips{display:flex;position:absolute;left:0;right:0;bottom:16px;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 18px;scroll-snap-type:x mandatory}
+  .chips button{flex:none;scroll-snap-align:start;min-height:44px;border-radius:999px;border:1px solid rgba(239,233,223,.28);background:rgba(24,16,20,.7);padding:0 14px;font-size:13px;font-weight:600}
+  .chips button.on{background:var(--wine)}
+  .panel{left:12px;right:12px;width:auto;top:auto;bottom:12px;transform:translateY(24px);max-height:46svh;padding:22px;border-radius:20px}
+  .panel.on{transform:translateY(0)}
+  .panel h2{font-size:40px}
+  .after .wrap{grid-template-columns:minmax(0,1fr)}
+  .index li button{grid-template-columns:40px minmax(0,1fr)}
+  .index .k{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+<script type="importmap">
+{"imports":{
+  "react":"https://cdn.jsdelivr.net/npm/react@19.1.0/+esm",
+  "react-dom/client":"https://cdn.jsdelivr.net/npm/react-dom@19.1.0/client/+esm",
+  "@react-three/fiber":"https://cdn.jsdelivr.net/npm/@react-three/fiber@9.1.2/+esm",
+  "three":"https://cdn.jsdelivr.net/npm/three@0.175.0/+esm",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.175.0/examples/jsm/",
+  "htm":"https://cdn.jsdelivr.net/npm/htm@3.1.1/+esm",
+  "gsap":"https://cdn.jsdelivr.net/npm/gsap@3.12.7/+esm",
+  "https://cdn.jsdelivr.net/npm/react@19.0.0/+esm":"https://cdn.jsdelivr.net/npm/react@19.1.0/+esm"
+}}
+</script>
+</head>
+<body>
+<div class="loader" id="loader"><div><p>Opening the atelier…</p><small id="loadmsg">loading the room</small></div></div>
+<main id="root"></main>
+<script type="module">
+import * as THREE from 'three';
+import * as ReactNS from 'react';
+import { createRoot } from 'react-dom/client';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import htmMod from 'htm';
+import * as G from 'gsap';
+{
+const React = ReactNS.default || ReactNS;
+const { useRef, useMemo, useState, useEffect, useCallback } = React;
+const htm = htmMod.default || htmMod;
+const gsap = G.gsap || G.default;
+const html = htm.bind(React.createElement);
+const damp = THREE.MathUtils.damp;
+
+/* ---------- content: real project facts only ---------- */
+const PROJECTS = [
+  { no:'01', name:'Stil & Müzik', kind:'Mobile · fashion × music', status:'In development · private repository',
+    lead:'A mobile world where a wardrobe, outfits and music taste live together — rooms in a hand-drawn building, each holding a different tool.',
+    facts:[['Role','Solo — product, design and code'],['Stack','React Native · Expo · TypeScript · Supabase · OpenRouter'],['Built','Digital wardrobe, outfit builder, AI style chat, wishlist and budget, Music Style DNA, letters, Turkish / English'],['Next','Visual redesign piloted on one screen; photobooth and collage try-on planned']],
+    xray:[['Mobile client','Expo · React Native · TypeScript · NativeWind'],['Supabase','Auth · Postgres with row-level security · Storage'],['Edge Functions','AI proxy — API keys never ship in the app'],['OpenRouter','LLM for the style chat, provider-swappable']],
+    note:'Private repository — architecture only, no source.' },
+  { no:'02', name:'Iris', kind:'AI · productivity', status:'Team project · public repository',
+    lead:'An AI-assisted platform for task and project management, built with a teammate.',
+    facts:[['My part','MCP adapter and documentation; AI service and frontend co-built'],['Repository','github.com/melikeisil/Iris']],
+    xray:[['Frontend','Web client — co-built'],['AI service','Assistant logic — co-built'],['MCP adapter','Connects the assistant to tools — my part']],
+    note:'Layers to be confirmed against the repository.' },
+  { no:'03', name:'Ownify', kind:'Web · e-commerce', status:'Demo · in progress',
+    lead:'A listing and shopping web application built with Spring Boot; cleaned up and secured in 2026.',
+    facts:[['Stack','Java · Spring Boot'],['2026','Security and cleanup pass on the public repository']],
+    xray:[['Server','Spring Boot application'],['Configuration','Secrets moved to environment variables; database dumps removed']],
+    note:'Team project — my parts to be listed.' },
+  { no:'04', name:'School Management System', kind:'Web · PHP', status:'Public repository',
+    lead:'A school management web application built with PHP.',
+    facts:[['Stack','PHP']], xray:null, note:'Architecture view will be drawn from the repository.' },
+  { no:'05', name:'Perfume Price Analysis', kind:'Data', status:'Public repository',
+    lead:'A data project analysing perfume prices.',
+    facts:[['In the installation','The liquid levels are illustrative, not the project’s results']], xray:null, note:'Stack and findings to be confirmed from the repository.' }
+];
+
+/* ---------- shared state (read inside frames, no re-render) ---------- */
+const TOP = 0.92;
+const S = { p:0, k:0, mx:0, my:0, t0:performance.now(),
+  reduced: matchMedia('(prefers-reduced-motion: reduce)').matches };
+const anchors = PROJECTS.map(() => new THREE.Vector3());
+const BASES = [[-1.0,TOP,0.42],[0.05,TOP,-0.32],[1.02,TOP,0.42],[1.58,TOP,-0.5],[-1.52,TOP,-0.5]];
+const LABEL_Y = [0.66,1.3,0.72,0.98,0.8];
+const FOCUS_D = [1.1,1.55,1.05,1.05,1.12];
+const tagEls = []; const dom = { hero:null, hints:null };
+
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function tex(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+const std = (o) => new THREE.MeshStandardMaterial(o);
+const phys = (o) => new THREE.MeshPhysicalMaterial(o);
+const XRAY = new THREE.MeshBasicMaterial({ color:'#b9b3f2', wireframe:true, transparent:true, opacity:.55 });
+const XRAY_LINE = new THREE.LineBasicMaterial({ color:'#b9b3f2', transparent:true, opacity:.8 });
+
+/* ---------- generic project wrapper: hover, click, x-ray ---------- */
+function ProjectObject({ i, hovered, focus, xray, onHover, onSelect, children }){
+  const g = useRef(), inner = useRef();
+  useFrame((st, dt) => {
+    const on = hovered === i || focus === i;
+    inner.current.position.y = damp(inner.current.position.y, on ? 0.045 : 0, 7, dt);
+    g.current.getWorldPosition(anchors[i]);
+  });
+  useEffect(() => {
+    const x = xray && focus === i;
+    g.current.traverse(o => {
+      if (!(o.isMesh || o.isLineSegments) || o.userData.noXray) return;
+      if (x){ if (!o.userData.m) o.userData.m = o.material; o.material = o.isMesh ? XRAY : XRAY_LINE; }
+      else if (o.userData.m){ o.material = o.userData.m; }
+    });
+  }, [xray, focus]);
+  return html`<group ref=${g} position=${BASES[i]}
+      onPointerOver=${e => { e.stopPropagation(); onHover(i); }}
+      onPointerOut=${() => onHover(null)}
+      onClick=${e => { e.stopPropagation(); onSelect(i); }}>
+    <group ref=${inner}>${children}</group>
+  </group>`;
+}
+
+/* ---------- 01 Stil & Müzik: turntable + fashion magazines ---------- */
+function StilMuzik({ active }){
+  const rec = useRef(), pages = useRef([]), arm = useRef();
+  const m = useMemo(() => {
+    const ivory = '#efe9df';
+    const cover = tex(512, 700, (g, w, h) => {
+      g.fillStyle = '#6b2236'; g.fillRect(0,0,w,h);
+      g.fillStyle = ivory; g.font = '400 112px "Instrument Serif"'; g.textBaseline = 'top';
+      g.fillText('Stil &', 34, 40); g.font = 'italic 400 112px "Instrument Serif"'; g.fillText('Müzik', 34, 140);
+      g.font = '500 20px "IBM Plex Mono"'; g.fillStyle = '#e9c9d1'; g.fillText('WARDROBE · OUTFITS · MOOD', 38, 280);
+      g.strokeStyle = 'rgba(239,233,223,.85)'; g.lineWidth = 3;
+      g.beginPath(); g.arc(360, 520, 130, 0, Math.PI*2); g.stroke();
+      for (let r = 40; r < 130; r += 9){ g.globalAlpha = .25; g.beginPath(); g.arc(360,520,r,0,Math.PI*2); g.stroke(); }
+      g.globalAlpha = 1; g.fillStyle = '#c9a24a'; g.beginPath(); g.arc(360,520,30,0,Math.PI*2); g.fill();
+      g.strokeStyle = ivory; g.lineWidth = 4; g.beginPath(); g.moveTo(90,420); g.lineTo(150,380); g.lineTo(210,420); g.lineTo(90,420); g.moveTo(150,380); g.lineTo(150,350); g.arc(150,340,10,Math.PI/2,-Math.PI*.9,true); g.stroke();
+    });
+    const spreadL = tex(420, 600, (g, w, h) => {
+      g.fillStyle = ivory; g.fillRect(0,0,w,h);
+      g.fillStyle = '#1b1418'; g.font = '400 82px "Instrument Serif"'; g.textBaseline = 'top'; g.fillText('Wardrobe', 26, 30);
+      g.fillStyle = '#702d42'; g.font = '500 15px "IBM Plex Mono"'; g.fillText('PALETTE — NIGHT', 30, 132);
+      ['#4a2c22','#1f3b2d','#c9a24a','#702d42','#efe6d2'].forEach((c, k) => { g.fillStyle = c; g.beginPath(); g.arc(58 + k*76, 200, 30, 0, Math.PI*2); g.fill(); g.strokeStyle='rgba(0,0,0,.2)'; g.stroke(); });
+      g.fillStyle = 'rgba(27,20,24,.16)'; for (let y = 268; y < 560; y += 22){ g.fillRect(30, y, (y % 66 === 4) ? 220 : 360, 8); }
+      g.strokeStyle = '#1b1418'; g.lineWidth = 2; g.strokeRect(250, 268, 140, 180);
+    });
+    const spreadR = tex(420, 600, (g, w, h) => {
+      g.fillStyle = '#231d24'; g.fillRect(0,0,w,h);
+      g.strokeStyle = '#b9b3f2'; for (let r = 20; r < 170; r += 7){ g.globalAlpha = r % 21 === 6 ? .9 : .28; g.beginPath(); g.arc(210, 250, r, 0, Math.PI*2); g.stroke(); }
+      g.globalAlpha = 1; g.fillStyle = '#702d42'; g.beginPath(); g.arc(210,250,22,0,Math.PI*2); g.fill();
+      g.fillStyle = ivory; g.font = 'italic 400 78px "Instrument Serif"'; g.textBaseline = 'top'; g.fillText('Music', 30, 450);
+      g.font = '500 14px "IBM Plex Mono"'; g.fillStyle = '#cfc6bd'; g.fillText('STYLE DNA · SIDE A', 34, 540);
+    });
+    const groove = tex(512, 512, (g, w) => {
+      g.fillStyle = '#0e0c0f'; g.fillRect(0,0,w,w);
+      for (let r = 60; r < 254; r += 2){ g.strokeStyle = `rgba(255,255,255,${0.03 + (r % 14 === 0 ? .06 : 0)})`; g.beginPath(); g.arc(256,256,r,0,Math.PI*2); g.stroke(); }
+      const gr = g.createLinearGradient(0,0,w,w); gr.addColorStop(.42,'rgba(255,255,255,0)'); gr.addColorStop(.5,'rgba(255,255,255,.12)'); gr.addColorStop(.58,'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0,0,w,w);
+      g.fillStyle = '#702d42'; g.beginPath(); g.arc(256,256,76,0,Math.PI*2); g.fill();
+      g.fillStyle = ivory; g.font = '400 30px "Instrument Serif"'; g.textAlign = 'center'; g.fillText('Stil & Müzik', 256, 250); g.font = '500 12px "IBM Plex Mono"'; g.fillText('SIDE A', 256, 280);
+    });
+    const paper = std({ color:'#efe6d6', roughness:.92, side:THREE.DoubleSide });
+    const leaf = new THREE.BoxGeometry(.42,.6,.008); leaf.translate(.21,.3,0);
+    const page = new THREE.PlaneGeometry(.41,.58,18,1); page.translate(.205,.29,0);
+    const pp = page.attributes.position; for (let k = 0; k < pp.count; k++){ const x = pp.getX(k); pp.setZ(k, Math.sin(x/.41*Math.PI)*0.03); } page.computeVertexNormals();
+    const black = std({ color:'#0e0c0f', roughness:.35 });
+    return {
+      paper, leaf, page,
+      coverMat: std({ map:cover, roughness:.55 }), wine: std({ color:'#6b2236', roughness:.55 }),
+      leftMats:[paper,paper,paper,paper, std({ map:cover, roughness:.55 }), std({ map:spreadL, roughness:.85 })],
+      rightMats:[paper,paper,paper,paper, std({ map:spreadR, roughness:.8 }), std({ color:'#6b2236', roughness:.55 })],
+      flatMats:[paper,paper, std({ map:cover, roughness:.5 }), paper,paper,paper],
+      recMats:[black, phys({ map:groove, roughness:.28, clearcoat:1, clearcoatRoughness:.2 }), black],
+      walnut: phys({ color:'#5b3a2a', roughness:.45, clearcoat:.6, clearcoatRoughness:.3 }),
+      silver: std({ color:'#c9ced8', metalness:1, roughness:.28 }),
+      plinth: new RoundedBoxGeometry(.64,.08,.5,4,.02)
+    };
+  }, []);
+  const angles = [-2.2, -1.86, -1.58, -1.3, -0.95];
+  useFrame((st, dt) => {
+    const sp = S.reduced ? 0 : (active ? 2.6 : 0.4);
+    rec.current.rotation.y -= sp * dt;
+    arm.current.rotation.y = damp(arm.current.rotation.y, active ? 0.62 : 0.15, 4, dt);
+    const t = st.clock.elapsedTime;
+    pages.current.forEach((p, k) => { if (p) p.rotation.y = angles[k+1] + (active && !S.reduced ? Math.sin(t*2.6 + k*1.3)*0.09 : 0); });
+  });
+  return html`<group>
+    <group position=${[0.27,0,0.06]}>
+      <mesh geometry=${m.plinth} material=${m.walnut} position=${[0,.04,0]} castShadow receiveShadow />
+      <mesh position=${[-.06,.093,0]} material=${m.silver} castShadow><cylinderGeometry args=${[.215,.215,.024,64]} /></mesh>
+      <mesh ref=${rec} position=${[-.06,.108,0]} material=${m.recMats} castShadow><cylinderGeometry args=${[.205,.205,.006,72]} /></mesh>
+      <mesh position=${[-.06,.118,0]} material=${m.silver}><cylinderGeometry args=${[.006,.006,.02,12]} /></mesh>
+      <group position=${[.22,.1,-.17]}>
+        <mesh material=${m.silver} castShadow><cylinderGeometry args=${[.026,.03,.05,24]} /></mesh>
+        <group ref=${arm} position=${[0,.035,0]}>
+          <mesh material=${m.silver} position=${[-.15,0,0]} rotation=${[0,0,Math.PI/2]} castShadow><cylinderGeometry args=${[.006,.006,.3,10]} /></mesh>
+          <mesh material=${m.silver} position=${[-.305,-.01,0]} castShadow><boxGeometry args=${[.04,.016,.024]} /></mesh>
+        </group>
+      </group>
+    </group>
+    <mesh position=${[-.3,.007,.2]} rotation=${[0,.32,0]} material=${m.flatMats} castShadow receiveShadow><boxGeometry args=${[.46,.014,.62]} /></mesh>
+    <mesh position=${[-.33,.02,.22]} rotation=${[0,.18,0]} material=${m.paper} castShadow receiveShadow><boxGeometry args=${[.44,.012,.6]} /></mesh>
+    <group position=${[-.2,0,-.26]}>
+      <mesh geometry=${m.leaf} material=${m.leftMats} rotation=${[0,angles[0],0]} castShadow receiveShadow />
+      ${[0,1,2].map(k => html`<mesh key=${k} ref=${el => { pages.current[k] = el; }} geometry=${m.page} material=${m.paper} rotation=${[0,angles[k+1],0]} castShadow />`)}
+      <mesh geometry=${m.leaf} material=${m.rightMats} rotation=${[0,angles[4],0]} castShadow receiveShadow />
+    </group>
+  </group>`;
+}
+
+/* ---------- 02 Iris: connected intelligence under a glass bell ---------- */
+function Iris({ active, mobile }){
+  const blades = useRef([]), nodesM = useRef(), pulses = useRef([]);
+  const d = useMemo(() => {
+    const r = rng(7), pts = [];
+    while (pts.length < 18){ const a = r()*Math.PI*2, rr = Math.sqrt(r())*.3, y = .26 + r()*.62; const v = new THREE.Vector3(Math.cos(a)*rr, y, Math.sin(a)*rr); if (pts.every(p => p.distanceTo(v) > .13)) pts.push(v); }
+    const edges = [];
+    pts.forEach((p, i) => { pts.map((q, j) => [j, p.distanceTo(q)]).filter(([j]) => j !== i).sort((a, b) => a[1]-b[1]).slice(0,2).forEach(([j]) => { if (!edges.some(([a,b]) => (a===i&&b===j)||(a===j&&b===i))) edges.push([i,j]); }); });
+    const lg = new THREE.BufferGeometry().setFromPoints(edges.flatMap(([a,b]) => [pts[a], pts[b]]));
+    const glass = mobile
+      ? phys({ color:'#efeaff', roughness:.05, transparent:true, opacity:.16, metalness:0, side:THREE.DoubleSide, depthWrite:false })
+      : phys({ color:'#f1edff', transmission:1, roughness:.035, thickness:.06, ior:1.45 });
+    return { pts, edges, lg, glass,
+      nodeMat: std({ color:'#d9d5ff', emissive:'#9d95f0', emissiveIntensity:1.2, roughness:.3 }),
+      lineMat: new THREE.LineBasicMaterial({ color:'#b9b3f2', transparent:true, opacity:.55 }),
+      pulseMat: new THREE.MeshBasicMaterial({ color:'#fff6e8' }),
+      silver: std({ color:'#c6ccd8', metalness:1, roughness:.32 }),
+      dark: std({ color:'#2a2629', metalness:.6, roughness:.4 }),
+      st: Array.from({ length:9 }, (_, k) => ({ e: k % edges.length, t: r() })) };
+  }, [mobile]);
+  useFrame((st, dt) => {
+    blades.current.forEach(b => { if (b) b.rotation.y = damp(b.rotation.y, active ? -0.75 : 0, 4, dt); });
+    d.nodeMat.emissiveIntensity = damp(d.nodeMat.emissiveIntensity, active ? 3.2 : 1.2, 4, dt);
+    const sp = S.reduced ? 0 : (active ? 1.4 : .35);
+    d.st.forEach((s, k) => { s.t += dt*sp; if (s.t > 1){ s.t = 0; s.e = (s.e + 5) % d.edges.length; } const [a,b] = d.edges[s.e]; const m = pulses.current[k]; if (m) m.position.lerpVectors(d.pts[a], d.pts[b], s.t); });
+  });
+  return html`<group>
+    <mesh material=${d.silver} position=${[0,.06,0]} castShadow receiveShadow><cylinderGeometry args=${[.5,.55,.12,72]} /></mesh>
+    <mesh material=${d.dark} position=${[0,.125,0]}><cylinderGeometry args=${[.44,.44,.01,64]} /></mesh>
+    ${Array.from({ length:8 }, (_, k) => html`<group key=${k} rotation=${[0,k*Math.PI/4,0]} position=${[0,.135,0]}>
+        <group position=${[.27,0,0]} ref=${el => { blades.current[k] = el; }}>
+          <mesh material=${d.silver} position=${[-.06,0,0]} castShadow><boxGeometry args=${[.24,.008,.12]} /></mesh>
+        </group></group>`)}
+    ${d.pts.map((p, k) => html`<mesh key=${'n'+k} position=${p} material=${d.nodeMat}><icosahedronGeometry args=${[.026,1]} /></mesh>`)}
+    <lineSegments geometry=${d.lg} material=${d.lineMat} />
+    ${d.st.map((_, k) => html`<mesh key=${'p'+k} ref=${el => { pulses.current[k] = el; }} material=${d.pulseMat} userData=${{ noXray:true }}><sphereGeometry args=${[.011,8,8]} /></mesh>`)}
+    <mesh material=${d.glass} position=${[0,.42,0]} userData=${{ noXray:false }}><cylinderGeometry args=${[.43,.43,.58,64,1,true]} /></mesh>
+    <mesh material=${d.glass} position=${[0,.71,0]}><sphereGeometry args=${[.43,64,32,0,Math.PI*2,0,Math.PI/2]} /></mesh>
+    <mesh material=${d.silver} position=${[0,1.16,0]} castShadow><sphereGeometry args=${[.035,24,16]} /></mesh>
+  </group>`;
+}
+
+/* ---------- 03 Ownify: a miniature storefront ---------- */
+function Ownify({ active }){
+  const awn = useRef(), lamp = useRef(), inside = useRef();
+  const m = useMemo(() => {
+    const sign = tex(520, 100, (g, w, h) => { g.fillStyle = '#5a1a2b'; g.fillRect(0,0,w,h); g.fillStyle = '#efe9df'; g.font = '400 64px "Instrument Serif"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Ownify', w/2, h/2+4); g.strokeStyle = '#c9a24a'; g.lineWidth = 3; g.strokeRect(8,8,w-16,h-16); });
+    const plaster = std({ color:'#e8e0d2', roughness:.88 });
+    return { plaster,
+      signMats:[plaster,plaster,plaster,plaster, std({ map:sign, roughness:.6 }), plaster],
+      wine: std({ color:'#6b2236', roughness:.6 }), ivory: std({ color:'#efe9df', roughness:.7 }),
+      silver: std({ color:'#c6ccd8', metalness:1, roughness:.3 }), stone: std({ color:'#38333a', roughness:.7 }),
+      interior: std({ color:'#5a3a33', emissive:'#ffb877', emissiveIntensity:.05, roughness:.9 }),
+      glass: phys({ color:'#f3efff', roughness:.05, transparent:true, opacity:.14, depthWrite:false }),
+      items: ['#702d42','#c9a24a','#b9b3f2','#efe9df','#2a2629','#adb6c9'].map(c => std({ color:c, roughness:.5 })),
+      base: new RoundedBoxGeometry(.92,.05,.68,4,.015) };
+  }, []);
+  useFrame((st, dt) => {
+    const on = active ? 1 : 0;
+    awn.current.rotation.x = damp(awn.current.rotation.x, on ? .18 : .42, 4, dt);
+    m.interior.emissiveIntensity = damp(m.interior.emissiveIntensity, on ? .9 : .06, 4, dt);
+    lamp.current.intensity = damp(lamp.current.intensity, on ? 1.2 : 0, 4, dt);
+  });
+  const W = .455, n = 8;
+  return html`<group>
+    <mesh geometry=${m.base} material=${m.stone} position=${[0,.025,0]} castShadow receiveShadow />
+    <group position=${[0,.05,0]}>
+      <mesh material=${m.plaster} position=${[0,.31,-.13]} castShadow receiveShadow><boxGeometry args=${[.8,.62,.42]} /></mesh>
+      <mesh ref=${inside} material=${m.interior} position=${[-.12,.28,.081]}><planeGeometry args=${[.46,.42]} /></mesh>
+      <mesh material=${m.plaster} position=${[0,.55,.17]} castShadow><boxGeometry args=${[.8,.14,.04]} /></mesh>
+      <mesh material=${m.plaster} position=${[0,.04,.17]} castShadow><boxGeometry args=${[.8,.08,.04]} /></mesh>
+      ${[-.375,.13,.375].map((x, k) => html`<mesh key=${k} material=${m.plaster} position=${[x,.28,.17]} castShadow><boxGeometry args=${[.05,.4,.04]} /></mesh>`)}
+      ${[.18,.33].map((y, k) => html`<mesh key=${'s'+k} material=${m.silver} position=${[-.12,y,.115]}><boxGeometry args=${[.44,.01,.06]} /></mesh>`)}
+      ${[[-.3,.21,0],[-.22,.21,1],[-.13,.21,2],[-.03,.21,3],[.05,.21,4],[-.28,.36,5],[-.17,.36,0],[-.07,.36,2],[.03,.36,1]].map(([x,y,c], k) =>
+        html`<mesh key=${'i'+k} material=${m.items[c]} position=${[x,y+.025,.115]} castShadow><boxGeometry args=${[.05 + (k%3)*.01,.05 + (k%2)*.03,.04]} /></mesh>`)}
+      <mesh material=${m.glass} position=${[-.12,.28,.16]}><planeGeometry args=${[W,.4]} /></mesh>
+      <mesh material=${m.wine} position=${[.255,.26,.165]} castShadow><boxGeometry args=${[.2,.36,.02]} /></mesh>
+      <mesh material=${m.silver} position=${[.19,.26,.18]}><sphereGeometry args=${[.012,12,12]} /></mesh>
+      <mesh material=${m.signMats} position=${[-.12,.55,.195]}><boxGeometry args=${[.42,.09,.012]} /></mesh>
+      <mesh material=${m.silver} position=${[0,.635,-.11]} castShadow><boxGeometry args=${[.86,.03,.48]} /></mesh>
+      <group ref=${awn} position=${[-.12,.49,.19]}>
+        ${Array.from({ length:n }, (_, k) => html`<mesh key=${'a'+k} material=${k % 2 ? m.ivory : m.wine} position=${[-W/2 + W/n*(k+.5),0,.08]} castShadow><boxGeometry args=${[W/n,.006,.17]} /></mesh>`)}
+      </group>
+      <pointLight ref=${lamp} position=${[-.12,.3,.12]} color="#ffc48a" intensity=${0} distance=${1.2} decay=${2} />
+    </group>
+  </group>`;
+}
+
+/* ---------- 04 School Management System: architectural modular model ---------- */
+function School({ active }){
+  const mods = useRef([]);
+  const d = useMemo(() => {
+    const win = tex(128, 128, (g) => { g.fillStyle = '#ece5d8'; g.fillRect(0,0,128,128); g.fillStyle = '#3a3236'; for (let y = 14; y < 120; y += 28) for (let x = 14; x < 120; x += 30) g.fillRect(x, y, 16, 12); });
+    const grid = tex(256, 256, (g) => { g.fillStyle = '#2b272c'; g.fillRect(0,0,256,256); g.strokeStyle = 'rgba(185,179,242,.35)'; g.lineWidth = 1; for (let i = 0; i <= 256; i += 32){ g.beginPath(); g.moveTo(i,0); g.lineTo(i,256); g.moveTo(0,i); g.lineTo(256,i); g.stroke(); } });
+    const r = rng(11), cells = [];
+    for (let c = 0; c < 5; c++) for (let w = 0; w < 4; w++){ if ((c === 2 && (w === 1 || w === 2)) || (c === 1 && w === 2)) continue; cells.push({ x:(c-2)*.17, z:(w-1.5)*.17, h:.07 + r()*.3, h2:.07 + r()*.3, kind: r() < .6 ? 0 : (r() < .5 ? 1 : 2), lit: r() < .22 }); }
+    return { cells, box: new THREE.BoxGeometry(1,1,1),
+      mats:[std({ map:win, roughness:.8 }), std({ color:'#c6ccd8', metalness:.9, roughness:.35 }), std({ color:'#3b3539', roughness:.6 })],
+      lit: std({ color:'#d6d2ff', emissive:'#8f86f0', emissiveIntensity:1.6, roughness:.4 }),
+      base: std({ map:grid, roughness:.7 }) };
+  }, []);
+  useFrame((st, dt) => {
+    d.cells.forEach((c, k) => { const m = mods.current[k]; if (!m) return; const h = damp(m.scale.y, active ? c.h2 : c.h, 5, dt); m.scale.y = h; m.position.y = .035 + h/2; m.material = (active && c.lit) ? d.lit : d.mats[c.kind]; });
+  });
+  return html`<group>
+    <mesh material=${d.base} position=${[0,.0175,0]} castShadow receiveShadow><boxGeometry args=${[.92,.035,.8]} /></mesh>
+    ${d.cells.map((c, k) => html`<mesh key=${k} ref=${el => { mods.current[k] = el; }} geometry=${d.box} material=${d.mats[c.kind]} position=${[c.x,.035 + c.h/2,c.z]} scale=${[.15,c.h,.15]} castShadow receiveShadow />`)}
+  </group>`;
+}
+
+/* ---------- 05 Perfume Price Analysis: bottle + liquid-level data sculpture ---------- */
+function Perfume({ active, mobile }){
+  const liq = useRef([]), bottle = useRef();
+  const LV = [.42,.55,.48,.62,.7,.58,.66,.8,.74,.69,.86,.78];
+  const d = useMemo(() => {
+    const prof = [[0,0],[.1,0],[.112,.012],[.115,.19],[.1,.225],[.045,.25],[.03,.262],[.03,.29],[0,.29]].map(([x,y]) => new THREE.Vector2(x,y));
+    const inner = [[0,.012],[.1,.012],[.104,.18],[.088,.205],[0,.205]].map(([x,y]) => new THREE.Vector2(x,y));
+    return { bottleG: new THREE.LatheGeometry(prof, 64), innerG: new THREE.LatheGeometry(inner, 48),
+      glass: mobile ? phys({ color:'#ece7ff', roughness:.25, transparent:true, opacity:.35 }) : phys({ color:'#efeaff', transmission:1, roughness:.28, thickness:.25, ior:1.5 }),
+      tube: phys({ color:'#f3f0ff', roughness:.06, transparent:true, opacity:.2, depthWrite:false }),
+      liquid: phys({ color:'#8a2a48', roughness:.15, clearcoat:1, emissive:'#3a0d1a', emissiveIntensity:.6 }),
+      silver: std({ color:'#cdd2dc', metalness:1, roughness:.25 }),
+      base: new RoundedBoxGeometry(1.02,.05,.36,4,.015), stone: std({ color:'#ddd4c6', roughness:.75 }) };
+  }, [mobile]);
+  useFrame((st, dt) => {
+    const t = st.clock.elapsedTime;
+    liq.current.forEach((m, k) => { if (!m) return; const target = LV[k] * (active && !S.reduced ? (0.82 + 0.18*Math.sin(t*2.2 + k*.7)) : 1) * .44; m.scale.y = damp(m.scale.y, target, 5, dt); m.position.y = .05 + m.scale.y/2; });
+    if (!S.reduced) bottle.current.rotation.y += dt * (active ? 1.1 : .12);
+  });
+  return html`<group>
+    <mesh geometry=${d.base} material=${d.stone} position=${[0,.025,0]} castShadow receiveShadow />
+    ${LV.map((v, k) => { const x = -.44 + k*.08; return html`<group key=${k} position=${[x,0,-.07]}>
+        <mesh material=${d.tube} position=${[0,.29,0]}><cylinderGeometry args=${[.027,.027,.48,24,1,true]} /></mesh>
+        <mesh ref=${el => { liq.current[k] = el; }} material=${d.liquid} position=${[0,.05 + v*.22,0]} scale=${[1,v*.44,1]} castShadow><cylinderGeometry args=${[.021,.021,1,20]} /></mesh>
+        <mesh material=${d.silver} position=${[0,.54,0]} castShadow><cylinderGeometry args=${[.03,.03,.022,20]} /></mesh>
+      </group>`; })}
+    <group ref=${bottle} position=${[-.18,.05,.09]} scale=${1.25}>
+      <mesh geometry=${d.bottleG} material=${d.glass} castShadow />
+      <mesh geometry=${d.innerG} material=${d.liquid} />
+      <mesh material=${d.silver} position=${[0,.33,0]} castShadow><cylinderGeometry args=${[.05,.05,.08,8]} /></mesh>
+    </group>
+  </group>`;
+}
+
+/* ---------- the room ---------- */
+function Room({ mobile }){
+  const spot = useRef(), dir = useRef(), dust = useRef();
+  const { scene } = useThree();
+  const d = useMemo(() => {
+    const winTex = tex(64, 512, (g) => { const gr = g.createLinearGradient(0,0,0,512); gr.addColorStop(0,'#cfc9ff'); gr.addColorStop(.55,'#e9d9e6'); gr.addColorStop(1,'#f5dcc4'); g.fillStyle = gr; g.fillRect(0,0,64,512); });
+    const shaftTex = tex(64, 256, (g) => { const gr = g.createLinearGradient(0,0,0,256); gr.addColorStop(0,'rgba(255,255,255,.9)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0,0,64,256); const gx = g.createLinearGradient(0,0,64,0); gx.addColorStop(0,'rgba(0,0,0,1)'); gx.addColorStop(.5,'rgba(0,0,0,0)'); gx.addColorStop(1,'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = gx; g.fillRect(0,0,64,256); });
+    const sketch = tex(256, 360, (g) => { g.fillStyle = '#efe6d6'; g.fillRect(0,0,256,360); g.strokeStyle = 'rgba(42,38,41,.55)'; g.lineWidth = 1.4; g.strokeRect(24,24,208,140); g.beginPath(); g.moveTo(24,94); g.lineTo(232,94); g.moveTo(128,24); g.lineTo(128,164); g.stroke(); g.fillStyle = 'rgba(42,38,41,.25)'; for (let y = 196; y < 330; y += 16) g.fillRect(24, y, 120 + (y*7 % 90), 4); g.strokeStyle = 'rgba(112,45,66,.8)'; g.beginPath(); g.arc(190,240,28,0,Math.PI*2); g.stroke(); });
+    const arch = new THREE.Shape(); arch.moveTo(-.75,0); arch.lineTo(.75,0); arch.lineTo(.75,2.35); arch.absarc(0,2.35,.75,0,Math.PI,false); arch.lineTo(-.75,0);
+    const archG = new THREE.ShapeGeometry(arch, 32); const uv = archG.attributes.uv, ps = archG.attributes.position; for (let k = 0; k < uv.count; k++) uv.setXY(k, (ps.getX(k)+.75)/1.5, ps.getY(k)/3.1);
+    const curtain = new THREE.PlaneGeometry(1.6,6.4,60,1); const cp = curtain.attributes.position; for (let k = 0; k < cp.count; k++){ const x = cp.getX(k); cp.setZ(k, Math.sin(x*22)*.06 + Math.sin(x*7)*.04); } curtain.computeVertexNormals();
+    const N = mobile ? 220 : 520, pos = new Float32Array(N*3), r = rng(3);
+    for (let k = 0; k < N; k++){ pos[k*3] = (r()-.5)*7; pos[k*3+1] = .9 + r()*4; pos[k*3+2] = -3 + r()*4.5; }
+    const dustG = new THREE.BufferGeometry(); dustG.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    return { winMat: new THREE.MeshBasicMaterial({ map:winTex }), archG, curtain,
+      shaft: new THREE.MeshBasicMaterial({ map:shaftTex, color:'#cbc4ff', transparent:true, opacity:.11, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }),
+      sketch: std({ map:sketch, roughness:.95 }), dustG,
+      dustM: new THREE.PointsMaterial({ color:'#f3e7d6', size:.011, transparent:true, opacity:.38, depthWrite:false }),
+      wall: std({ color:'#3a1f29', roughness:.95 }), floor: std({ color:'#302a2d', roughness:.5 }),
+      table: phys({ color:'#4a1222', roughness:.26, clearcoat:1, clearcoatRoughness:.12 }),
+      graphite: std({ color:'#2a2629', metalness:.7, roughness:.38 }), frame: std({ color:'#241c20', roughness:.6 }),
+      brass: std({ color:'#b8956a', metalness:1, roughness:.3, side:THREE.DoubleSide }),
+      bulb: new THREE.MeshBasicMaterial({ color:'#ffe2b8' }), curtainM: std({ color:'#d8cdbd', roughness:1, side:THREE.DoubleSide }),
+      tableG: new RoundedBoxGeometry(4.5,.08,2.15,4,.03) };
+  }, [mobile]);
+  useEffect(() => { spot.current.target.position.set(0, TOP, 0); scene.add(spot.current.target); dir.current.target.position.set(0, 1, 0); scene.add(dir.current.target); }, []);
+  useFrame((st, dt) => {
+    const t = (performance.now() - S.t0) / 1000;
+    spot.current.intensity = S.reduced ? 56 : 56 * Math.min(1, Math.max(0, (t - .3) / 2.2));
+    if (!S.reduced){ const a = dust.current.geometry.attributes.position; for (let k = 0; k < a.count; k++){ let y = a.getY(k) + dt*.035; if (y > 4.9) y = .9; a.setY(k, y); } a.needsUpdate = true; dust.current.rotation.y += dt*.01; }
+  });
+  return html`<group>
+    <hemisphereLight args=${['#cfc8ff','#2a1219',.36]} />
+    <directionalLight ref=${dir} position=${[-1.5,6,-6]} color="#c7c0ff" intensity=${2.2} />
+    <directionalLight position=${[2.5,3,5]} color="#ffe4cc" intensity=${.55} />
+    <spotLight ref=${spot} position=${[0,3.75,.35]} color="#ffd6a2" intensity=${0} angle=${.8} penumbra=${.75} decay=${2} castShadow
+      shadow-mapSize=${mobile ? [1024,1024] : [2048,2048]} shadow-bias=${-0.0004} shadow-normalBias=${.02} shadow-camera-near=${.5} shadow-camera-far=${8} />
+    <mesh rotation=${[-Math.PI/2,0,0]} material=${d.floor} receiveShadow><planeGeometry args=${[40,40]} /></mesh>
+    <mesh position=${[0,3.4,-3.6]} material=${d.wall} receiveShadow><planeGeometry args=${[22,7]} /></mesh>
+    ${[-3.3,0,3.3].map((x, k) => html`<group key=${k} position=${[x,.95,-3.58]}>
+        <mesh geometry=${d.archG} material=${d.winMat} />
+        <mesh material=${d.frame} position=${[0,1.55,.02]}><boxGeometry args=${[.05,3.1,.05]} /></mesh>
+        ${[1.0,1.9,2.6].map((y, j) => html`<mesh key=${j} material=${d.frame} position=${[0,y,.02]}><boxGeometry args=${[1.5,.04,.05]} /></mesh>`)}
+        <mesh material=${d.frame} position=${[0,-.06,.08]}><boxGeometry args=${[1.7,.1,.2]} /></mesh>
+      </group>`)}
+    ${[-1.1,0,1.15].map((x, k) => html`<mesh key=${'sh'+k} material=${d.shaft} position=${[x*.9,2.5,-1.9]} rotation=${[-.62,x*.08,0]} userData=${{ noXray:true }}><planeGeometry args=${[1.25,5.2]} /></mesh>`)}
+    <mesh geometry=${d.curtain} material=${d.curtainM} position=${[-5.4,3.2,-3.3]} castShadow />
+    <mesh geometry=${d.curtain} material=${d.curtainM} position=${[5.4,3.2,-3.3]} />
+    <mesh geometry=${d.tableG} material=${d.table} position=${[0,TOP-.04,0]} castShadow receiveShadow />
+    ${[-1.75,1.75].map((x, k) => html`<mesh key=${'l'+k} material=${d.graphite} position=${[x,(TOP-.08)/2,0]} castShadow><boxGeometry args=${[.09,TOP-.08,1.7]} /></mesh>`)}
+    <mesh material=${d.graphite} position=${[0,.18,0]}><boxGeometry args=${[3.5,.05,.06]} /></mesh>
+    <mesh material=${d.sketch} position=${[.42,TOP+.002,.78]} rotation=${[-Math.PI/2,0,.28]} receiveShadow><planeGeometry args=${[.24,.34]} /></mesh>
+    <mesh material=${d.sketch} position=${[-.18,TOP+.003,.84]} rotation=${[-Math.PI/2,0,-.2]} receiveShadow><planeGeometry args=${[.24,.34]} /></mesh>
+    <mesh material=${d.graphite} position=${[.15,TOP+.008,.66]} rotation=${[0,.9,Math.PI/2]} castShadow><cylinderGeometry args=${[.007,.007,.2,8]} /></mesh>
+    <mesh material=${d.brass} position=${[0,5.6,.35]}><cylinderGeometry args=${[.006,.006,3.4,6]} /></mesh>
+    <mesh material=${d.brass} position=${[0,3.98,.35]} castShadow><coneGeometry args=${[.36,.3,48,1,true]} /></mesh>
+    <mesh material=${d.bulb} position=${[0,3.86,.35]}><sphereGeometry args=${[.07,20,14]} /></mesh>
+    <points ref=${dust} geometry=${d.dustG} material=${d.dustM} />
+  </group>`;
+}
+
+/* ---------- camera rig + projected labels ---------- */
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+function Rig({ focus, mobile, setReady }){
+  const { camera, size } = useThree();
+  const look = useRef(V(0,1,0)), tmp = useMemo(() => ({ p:V(), t:V(), a:V(), q:V() }), []), first = useRef(true);
+  useFrame((st, dt) => {
+    dt = Math.min(dt, .05);
+    if (first.current){ first.current = false; setReady(); }
+    const ov = mobile ? { p:V(3.5,3.25,6.4), t:V(-.35,1.3,-.1) } : { p:V(.2,2.2,4.75), t:V(.2,1.44,-.2) };
+    const par = S.reduced ? 0 : 1;
+    ov.p.x += S.mx*.45*par; ov.p.y += -S.my*.22*par; ov.t.x += S.mx*.08*par;
+    const idx = focus != null ? focus : 0;
+    const k = focus != null ? 1 : S.k;
+    const e = k*k*(3-2*k);
+    tmp.a.copy(anchors[idx]); tmp.a.y += .3;
+    const f = FOCUS_D[idx];
+    const fp = mobile ? tmp.q.set(tmp.a.x + .35*f, tmp.a.y + .75*f, tmp.a.z + 2.35*f) : tmp.q.set(tmp.a.x + .38*f, tmp.a.y + .62*f, tmp.a.z + 2.05*f);
+    fp.x += S.mx*.12*par; fp.y += -S.my*.06*par;
+    const ft = mobile ? V(tmp.a.x, tmp.a.y - .38*f, tmp.a.z) : V(tmp.a.x - .34*f, tmp.a.y - .06, tmp.a.z);
+    tmp.p.lerpVectors(ov.p, fp, e); tmp.t.lerpVectors(ov.t, ft, e);
+    const lam = S.reduced ? 30 : 2.6;
+    camera.position.x = damp(camera.position.x, tmp.p.x, lam, dt); camera.position.y = damp(camera.position.y, tmp.p.y, lam, dt); camera.position.z = damp(camera.position.z, tmp.p.z, lam, dt);
+    look.current.x = damp(look.current.x, tmp.t.x, lam, dt); look.current.y = damp(look.current.y, tmp.t.y, lam, dt); look.current.z = damp(look.current.z, tmp.t.z, lam, dt);
+    camera.lookAt(look.current);
+    const heroOp = Math.max(0, 1 - e*2.2);
+    if (dom.hero) dom.hero.style.opacity = heroOp;
+    if (dom.hints) dom.hints.style.opacity = heroOp;
+    if (dom.lede) dom.lede.style.opacity = heroOp;
+    anchors.forEach((a, i) => {
+      const el = tagEls[i]; if (!el) return;
+      tmp.q.copy(a); tmp.q.y += LABEL_Y[i]; tmp.q.project(camera);
+      const x = (tmp.q.x*.5 + .5)*size.width, y = (-tmp.q.y*.5 + .5)*size.height;
+      el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+      el.style.opacity = Math.max(0, 1 - e*1.6);
+      el.style.visibility = e > .6 ? 'hidden' : 'visible';
+    });
+  });
+  return null;
+}
+
+function Env(){
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    const pm = new THREE.PMREMGenerator(gl);
+    scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
+    scene.environmentIntensity = .22;
+    scene.background = new THREE.Color('#1d1519');
+    scene.fog = new THREE.Fog('#1d1519', 7, 17);
+    gl.toneMappingExposure = 1.12;
+    return () => pm.dispose();
+  }, []);
+  return null;
+}
+
+/* ---------- app ---------- */
+function App(){
+  const [hovered, setHovered] = useState(null);
+  const [manual, setManual] = useState(null);
+  const [scrollIn, setScrollIn] = useState(false);
+  const [xray, setXray] = useState(false);
+  const [indexOpen, setIndexOpen] = useState(false);
+  const [mobile, setMobile] = useState(matchMedia('(max-width: 760px)').matches);
+  const stage = useRef(), heroRef = useRef(), ledeRef = useRef(), hintsRef = useRef(), firstIdx = useRef();
+  const focus = manual != null ? manual : (scrollIn ? 0 : null);
+  const panelIdx = manual != null ? manual : 0;
+  const panelOn = manual != null || scrollIn;
+  const P = PROJECTS[panelIdx];
+
+  useEffect(() => { dom.hero = heroRef.current; dom.hints = hintsRef.current; dom.lede = ledeRef.current; }, []);
+  useEffect(() => {
+    const mq = matchMedia('(max-width: 760px)'); const on = () => setMobile(mq.matches); mq.addEventListener('change', on);
+    const mv = e => { S.mx = (e.clientX / innerWidth)*2 - 1; S.my = (e.clientY / innerHeight)*2 - 1; };
+    addEventListener('pointermove', mv, { passive:true });
+    const sc = () => { const r = stage.current.getBoundingClientRect(); const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); S.p = p; S.k = Math.min(1, Math.max(0, (p - .14) / .42)); setScrollIn(S.k > .9); };
+    addEventListener('scroll', sc, { passive:true }); sc();
+    return () => { mq.removeEventListener('change', on); removeEventListener('pointermove', mv); removeEventListener('scroll', sc); };
+  }, []);
+  useEffect(() => { document.body.style.cursor = hovered != null && focus == null ? 'pointer' : ''; }, [hovered, focus]);
+  useEffect(() => { if (!panelOn) setXray(false); }, [panelOn]);
+  useEffect(() => {
+    const k = e => {
+      if (e.key === 'Escape'){ if (indexOpen) setIndexOpen(false); else if (manual != null) back(); }
+      if ((e.key === 'x' || e.key === 'X') && panelOn && PROJECTS[panelIdx].xray && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) setXray(v => !v);
+    };
+    addEventListener('keydown', k); return () => removeEventListener('keydown', k);
+  });
+  useEffect(() => { if (indexOpen) firstIdx.current?.focus(); }, [indexOpen]);
+
+  const select = useCallback(i => { setXray(false); setManual(i); setHovered(null); }, []);
+  const back = useCallback(() => { setXray(false); setManual(null); window.scrollTo({ top:0, behavior: S.reduced ? 'auto' : 'smooth' }); }, []);
+  const next = () => select((panelIdx + 1) % PROJECTS.length);
+  const ready = useCallback(() => {
+    document.getElementById('loader').classList.add('off');
+    if (!S.reduced && gsap) gsap.from('.hero h1 .line > span, .lede', { yPercent:105, opacity:0, duration:1.2, stagger:.09, ease:'power3.out', delay:.35 });
+  }, []);
+
+  const objProps = (i) => ({ i, hovered, focus, xray, onHover:setHovered, onSelect:select });
+  const act = (i) => hovered === i || focus === i;
+
+  return html`<${React.Fragment}>
+  <section class="stage" ref=${stage} aria-label="The atelier">
+    <div class="sticky">
+      <${Canvas} shadows dpr=${mobile ? [1,1.5] : [1,2]} camera=${{ fov: mobile ? 50 : 38, position: mobile ? [3.5,3.25,6.4] : [.2,2.2,4.75], near:.1, far:60 }}
+        gl=${{ antialias:true, powerPreference:'high-performance' }}
+        onPointerMissed=${() => setHovered(null)}
+        fallback=${html`<p style=${{ padding:'40vh 24px', textAlign:'center' }}>This browser can't show the 3D atelier. Use the Index to browse the projects.</p>`}>
+        <${Env} />
+        <${Room} mobile=${mobile} />
+        <${ProjectObject} ...${objProps(0)}><${StilMuzik} active=${act(0)} /><//>
+        <${ProjectObject} ...${objProps(1)}><${Iris} active=${act(1)} mobile=${mobile} /><//>
+        <${ProjectObject} ...${objProps(2)}><${Ownify} active=${act(2)} /><//>
+        <${ProjectObject} ...${objProps(3)}><${School} active=${act(3)} /><//>
+        <${ProjectObject} ...${objProps(4)}><${Perfume} active=${act(4)} mobile=${mobile} /><//>
+        <${Rig} focus=${focus} mobile=${mobile} setReady=${ready} />
+      <//>
+      <div class="scrim"></div>
+      <div class="layer">
+        <div class="top">
+          <div class="brand">Melike Işıl Utal<small>Istanbul · computer engineer</small></div>
+          <button class="pill" onClick=${() => setIndexOpen(true)} aria-haspopup="dialog">Index</button>
+        </div>
+        <div class="hero" ref=${heroRef}>
+          <h1><span class="line"><span>A collection of ideas,</span></span><span class="line"><span><em>brought to life</em></span></span><span class="line"><span>through code.</span></span></h1>
+        </div>
+        <p class="lede" ref=${ledeRef}>Welcome to my atelier. Each object on the table is one of my projects — look around, pick one up, or scroll to step inside the first.</p>
+        ${PROJECTS.map((p, i) => html`<button key=${i} class=${'tag' + (hovered === i ? ' on' : '')} ref=${el => { tagEls[i] = el; }}
+            onMouseEnter=${() => setHovered(i)} onMouseLeave=${() => setHovered(null)} onFocus=${() => setHovered(i)} onBlur=${() => setHovered(null)}
+            onClick=${() => select(i)} aria-label=${'Open ' + p.name}><b>${p.no}</b>${p.name}</button>`)}
+        <div class="hints" ref=${hintsRef} aria-hidden="true">
+          <span><i></i>Move to look around</span><span><i></i>Hover an object</span><span><i></i>Click to step closer</span><span><i></i>Scroll to enter the first project</span>
+        </div>
+        <div class="chips" style=${{ opacity: panelOn ? 0 : 1, pointerEvents: panelOn ? 'none' : 'auto' }}>
+          ${PROJECTS.map((p, i) => html`<button key=${i} class=${hovered === i ? 'on' : ''} onClick=${() => select(i)}>${p.no} · ${p.name}</button>`)}
+        </div>
+        <aside class=${'panel' + (panelOn ? ' on' : '')} aria-hidden=${!panelOn} aria-live="polite">
+          <p class="no">${P.no} / 05 · ${xray ? 'X-RAY' : 'PROJECT'}</p>
+          <h2>${P.name}</h2>
+          <p class="meta">${P.kind} — ${P.status}</p>
+          ${xray && P.xray ? html`<div class="arch">${P.xray.flatMap(([a, b], k) => [k ? html`<p class="arrow" key=${'a'+k} aria-hidden="true">↓</p>` : null, html`<div key=${k}><b>${a}</b>${b}</div>`])}</div>`
+            : html`<${React.Fragment}><p class="lead">${P.lead}</p><dl>${P.facts.map(([a, b], k) => html`<div key=${k}><dt>${a}</dt><dd>${b}</dd></div>`)}</dl><//>`}
+          <p class="note">${P.note}</p>
+          <div class="actions">
+            ${P.xray ? html`<button class="btn x" aria-pressed=${xray} onClick=${() => setXray(v => !v)}>X-RAY</button>` : null}
+            <button class="btn solid" onClick=${next}>Next: ${PROJECTS[(panelIdx + 1) % 5].name}</button>
+            <button class="btn" onClick=${back}>Back to the atelier</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+  <section class="after">
+    <div class="wrap">
+      <div><h2>Still on the table</h2><p>The atelier holds five projects. Step closer to any of them — the camera takes you there.</p></div>
+      <ol>${PROJECTS.map((p, i) => html`<li key=${i}><button onClick=${() => { select(i); window.scrollTo({ top: 0, behavior: S.reduced ? 'auto' : 'smooth' }); }}><span class="n">${p.no}</span><span class="nm">${p.name}</span><span class="k">${p.kind}</span></button></li>`)}</ol>
+    </div>
+    <div class="foot"><span>melikeisilutal@gmail.com</span><a href="https://github.com/melikeisil">github.com/melikeisil</a><a href="https://linkedin.com/in/melike-isil-utal">linkedin.com/in/melike-isil-utal</a></div>
+  </section>
+  <div class=${'index' + (indexOpen ? ' on' : '')} role="dialog" aria-modal="true" aria-label="Project index">
+    <header><h2>Index</h2><button class="btn" onClick=${() => setIndexOpen(false)}>Close</button></header>
+    <ol>${PROJECTS.map((p, i) => html`<li key=${i}><button ref=${i === 0 ? firstIdx : null} onClick=${() => { setIndexOpen(false); select(i); window.scrollTo({ top:0 }); }}><span class="n">${p.no}</span><span class="nm">${p.name}</span><span class="k">${p.kind} · ${p.status}</span></button></li>`)}</ol>
+  </div>
+  <//>`;
+}
+
+const msg = document.getElementById('loadmsg');
+Promise.race([Promise.all(['400 100px "Instrument Serif"','italic 400 100px "Instrument Serif"','500 20px "IBM Plex Mono"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))])
+  .then(() => { msg.textContent = 'lighting the lamp'; createRoot(document.getElementById('root')).render(html`<${App} />`); })
+  .catch(e => { msg.textContent = 'Something went wrong: ' + e.message; });
+window.addEventListener('error', e => { msg.textContent = 'Error: ' + e.message; });
+}
+</script>
+</body>
+</html>

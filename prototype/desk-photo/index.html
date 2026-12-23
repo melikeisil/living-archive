@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Melike Işıl Utal — The Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, photographic, confident; an editorial portfolio, not a template
+   IDEA: one desk. Every project is something on it; moving your hand across the screen moves your eye across the desk
+   PICTURE: full-bleed photographs joined by a liquid WebGL transition, a soft parallax and one shared warm grade
+   COLOUR and TYPE: the photos' own walnut, ink and paper, with ivory type; Instrument Serif for names, Instrument Sans for text
+   LAYOUT: photo fills the screen; title bottom-left, index rail at the foot, a project page slides up over it */
+:root{color-scheme:dark;--ink:#f4eee6;--soft:#d9cdbd;--dim:#a99a88;--bg:#0f0b09;--wine:#6b1f33}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Instrument Sans',system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.stage{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;touch-action:pan-y;cursor:none}
+.stage canvas,.stage .still{position:absolute;inset:0;width:100%;height:100%;display:block}
+.still{object-fit:cover;opacity:0;transition:opacity .6s}
+.veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 70% at 0% 100%,rgba(10,7,5,.72),rgba(10,7,5,0) 70%),linear-gradient(180deg,rgba(10,7,5,.55),rgba(10,7,5,0) 26%,rgba(10,7,5,0) 50%,rgba(10,7,5,.8))}
+.top{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px clamp(18px,3.6vw,52px);cursor:auto}
+.brand{font:400 24px 'Instrument Serif',serif;text-decoration:none}
+.top nav{display:flex;gap:28px;font-size:15px}.top nav a{text-decoration:none;opacity:.85}.top nav a:hover{opacity:1}
+.pill{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--ink);color:#1c130e;font-weight:600;font-size:14px}
+.cap{position:absolute;left:clamp(18px,3.6vw,52px);bottom:clamp(96px,14vh,140px);z-index:2;max-width:min(900px,92vw);pointer-events:none}
+.cap .k{margin:0;font-size:14px;color:var(--soft);display:flex;gap:14px;flex-wrap:wrap}
+.cap h1,.cap h2{margin:6px 0 0;font:400 clamp(52px,9vw,148px)/.9 'Instrument Serif',serif;letter-spacing:-.02em;overflow:hidden;padding-bottom:.08em}
+.cap h1 span,.cap h2 span{display:inline-block;transform:translateY(0);transition:transform .9s cubic-bezier(.2,.8,.1,1),opacity .9s}
+.cap.out h1 span,.cap.out h2 span{transform:translateY(105%);opacity:0;transition:none}
+.cap p.l{margin:14px 0 0;max-width:480px;font-size:17px;color:var(--soft)}
+.open{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;min-height:48px;margin-top:18px;padding:0 22px;border-radius:999px;border:1px solid rgba(244,238,230,.4);background:rgba(15,11,9,.25);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:600;font-size:15px}
+.open:hover{background:var(--ink);color:#1c130e}
+.rail{position:absolute;left:clamp(18px,3.6vw,52px);right:clamp(18px,3.6vw,52px);bottom:26px;z-index:3;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;cursor:auto}
+.rail button{position:relative;min-height:44px;padding:14px 0 0;border:0;background:none;text-align:left;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail button::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(244,238,230,.25)}
+.rail button::after{content:"";position:absolute;left:0;top:0;height:2px;width:0;background:var(--ink);transition:width .6s cubic-bezier(.2,.8,.1,1)}
+.rail button[aria-current=true]{color:var(--ink)}.rail button[aria-current=true]::after{width:100%}
+.count{position:absolute;right:clamp(18px,3.6vw,52px);bottom:clamp(96px,14vh,140px);z-index:2;font:400 20px 'Instrument Serif',serif;color:var(--soft);pointer-events:none}
+.cursor{position:fixed;left:0;top:0;z-index:5;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:1px solid rgba(244,238,230,.7);display:grid;place-items:center;font-size:12px;font-weight:600;letter-spacing:.02em;pointer-events:none;transition:width .3s,height .3s,margin .3s,background .3s,opacity .3s;opacity:0}
+.cursor.on{opacity:1}.cursor.big{width:104px;height:104px;margin:-52px 0 0 -52px;background:rgba(244,238,230,.92);color:#1c130e}
+.credit{position:absolute;right:clamp(18px,3.6vw,52px);top:76px;z-index:2;font-size:12px;color:var(--dim);pointer-events:none}
+.page{position:fixed;inset:0;z-index:6;overflow-y:auto;background:#f3ede4;color:#20160f;transform:translateY(102%);transition:transform .9s cubic-bezier(.2,.8,.1,1);visibility:hidden}
+.page.is-open{transform:none;visibility:visible}
+.page .hero{position:relative;height:62vh;min-height:360px;overflow:hidden}
+.page .hero img{width:100%;height:100%;object-fit:cover;transform:scale(1.04)}
+.page .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,11,9,.35),rgba(15,11,9,0) 40%,rgba(15,11,9,.55))}
+.page .hero h2{position:absolute;left:clamp(18px,3.6vw,52px);bottom:28px;z-index:1;margin:0;color:#f4eee6;font:400 clamp(52px,9vw,140px)/.9 'Instrument Serif',serif;letter-spacing:-.02em}
+.page .close{position:absolute;right:clamp(18px,3.6vw,52px);top:22px;z-index:2;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#f4eee6;color:#1c130e;font-weight:600}
+.page .body{max-width:1240px;margin:0 auto;padding:clamp(32px,5vw,72px) clamp(18px,3.6vw,52px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px)}
+.page .lead{margin:0;font:400 clamp(26px,2.6vw,36px)/1.2 'Instrument Serif',serif}
+.page dl{margin:0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px 18px;font-size:16px;align-content:start}
+.page dt{color:var(--wine);font-weight:600;font-size:14px;padding-top:2px}.page dd{margin:0}
+.page .tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.page .tags li{padding:8px 14px;border-radius:999px;border:1px solid rgba(32,22,15,.25);font-size:14px}
+.page .shots{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.page .shot{aspect-ratio:9/16;max-height:520px;border-radius:22px;background:#e6ddd0;border:1px dashed rgba(32,22,15,.3);display:grid;place-items:center;text-align:center;color:#6a5a4a;font-size:14px;padding:16px}
+.page .note{grid-column:1/-1;margin:0;font-size:14px;color:#6a5a4a}
+.page .nextp{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid rgba(32,22,15,.2);padding-top:22px}
+.page .nextp button{min-height:48px;border:0;background:none;font:400 clamp(28px,3vw,44px)/1 'Instrument Serif',serif;text-align:right;padding:0}
+.page .nextp small{display:block;font:500 13px 'Instrument Sans',sans-serif;color:#6a5a4a}
+.about{max-width:1240px;margin:0 auto;padding:clamp(48px,7vw,110px) clamp(18px,3.6vw,52px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+.about h2{margin:0;font:400 clamp(36px,4.5vw,64px)/1 'Instrument Serif',serif}
+.about p{margin:18px 0 0;font-size:18px;color:var(--soft);max-width:520px}
+.about .c{display:flex;flex-direction:column;gap:4px;font-size:19px;align-self:end}.about .c a{min-height:44px;display:inline-flex;align-items:center}
+.list{max-width:1240px;margin:0 auto;padding:0 clamp(18px,3.6vw,52px) 40px}
+.list ol{list-style:none;margin:0;padding:0;border-top:1px solid rgba(244,238,230,.18)}
+.list li{border-bottom:1px solid rgba(244,238,230,.18)}
+.list button{width:100%;display:grid;grid-template-columns:60px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:16px;min-height:88px;border:0;background:none;text-align:left;padding:10px 0}
+.list .n{color:var(--dim);font-size:14px}.list .t{font:400 clamp(28px,3vw,40px)/1 'Instrument Serif',serif}.list .d{color:var(--soft)}
+.foot{max-width:1240px;margin:0 auto;padding:24px clamp(18px,3.6vw,52px) 40px;font-size:13px;color:var(--dim)}
+@media(max-width:760px){.top nav{display:none}.stage{cursor:auto}.cursor{display:none}.rail{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.rail button{font-size:0}.rail button span{font-size:12px}
+.page .body,.about{grid-template-columns:minmax(0,1fr)}.page .shots{grid-template-columns:repeat(3,72%);overflow-x:auto;scroll-snap-type:x mandatory}.page .shot{scroll-snap-align:start}.list button{grid-template-columns:44px minmax(0,1fr)}.list .d{display:none}.credit{display:none}}
+@media(prefers-reduced-motion:reduce){.cap h1 span,.cap h2 span,.page,.rail button::after{transition:none}}
+</style>
+</head>
+<body>
+<section class="stage" id="stage" aria-label="The desk">
+  <img class="still" id="still" alt="">
+  <div class="veil"></div>
+  <header class="top">
+    <a class="brand" href="#top">Melike Işıl Utal</a>
+    <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#about">Contact</a></nav>
+    <button class="pill" type="button">Recruiter view</button>
+  </header>
+  <p class="credit" id="credit"></p>
+  <div class="cap" id="cap"></div>
+  <p class="count" id="count" aria-hidden="true"></p>
+  <nav class="rail" id="rail" aria-label="Projects on the desk"></nav>
+  <div class="cursor" id="cursor" aria-hidden="true">Move</div>
+</section>
+
+<section class="list" id="work" aria-labelledby="wl"><h2 id="wl" style="font:400 clamp(36px,4.5vw,64px)/1 'Instrument Serif',serif;margin:clamp(48px,7vw,100px) 0 24px">All work</h2><ol id="worklist"></ol></section>
+<section class="about" id="about" aria-labelledby="ab">
+  <div><h2 id="ab">About</h2><p>Computer engineer, graduated in 2026, living in Istanbul. I build mobile apps and I am growing into AI, data and software architecture.</p></div>
+  <div class="c"><a href="mailto:melikeisilutal@gmail.com">melikeisilutal@gmail.com</a><a href="https://github.com/melikeisil">github.com/melikeisil</a><a href="https://linkedin.com/in/melike-isil-utal">linkedin.com/in/melike-isil-utal</a></div>
+</section>
+<p class="foot">Photographs from Unsplash by Andrei Slobtsov, Andrea Cipriani, Mounzer, Raymond Petrik, KOBU Agency and Pirvu Alex. They set the mood; project screens are added separately.</p>
+
+<article class="page" id="page" aria-label="Project" aria-hidden="true"></article>
+
+<script>
+{
+const S = [
+  { key:'hero', img:'img/hero.jpg', credit:'Photo: Andrei Slobtsov / Unsplash', intro:true,
+    title:'Everything I make starts on this desk.', kind:['Computer engineer','Istanbul'], lead:'Mobile apps, AI systems, backend services, the web and data. Move across the screen, or swipe, to look at each project.' },
+  { key:'stil', no:'01', img:'img/stil.jpg', credit:'Photo: Andrea Cipriani / Unsplash', name:'Stil & Müzik', kind:['Mobile app','In development','Private repository'],
+    lead:'A mobile app where your wardrobe, your outfits and your music taste live together.',
+    facts:[['Role','Solo: product, design and code'],['Stack','React Native · Expo · NativeWind · Supabase · OpenRouter'],['Status','In development']],
+    tags:['Digital wardrobe','Outfit builder','AI style chat','Wishlist and budget','Music Style DNA','Letters and mailbox','Turkish and English'],
+    note:'Private repository: the page shows the product and its architecture, never the code.' },
+  { key:'iris', no:'02', img:'img/iris.jpg', credit:'Photo: Mounzer / Unsplash', name:'Iris', kind:['AI system','Team project'],
+    lead:'An AI-assisted platform for task and project management, built with a teammate.',
+    facts:[['My part','MCP adapter and documentation; AI service and frontend co-built'],['Repository','github.com/melikeisil/Iris']], tags:[], note:'' },
+  { key:'ownify', no:'03', img:'img/ownify.jpg', credit:'Photo: Raymond Petrik / Unsplash', name:'Ownify', kind:['Web app','Backend','Demo in progress'],
+    lead:'A listing and shopping web application built with Java and Spring Boot.',
+    facts:[['Stack','Java · Spring Boot'],['2026','Security and cleanup pass on the public repository']], tags:[], note:'Team project: my parts will be listed here.' },
+  { key:'school', no:'04', img:'img/school.jpg', credit:'Photo: KOBU Agency / Unsplash', name:'School Management', kind:['Web app','PHP'],
+    lead:'A school management web application built with PHP.', facts:[['Stack','PHP']], tags:[], note:'Modules and architecture will be drawn from the repository.' },
+  { key:'perfume', no:'05', img:'img/perfume.jpg', credit:'Photo: Pirvu Alex / Unsplash', name:'Perfume Price Analysis', kind:['Data analysis'],
+    lead:'A data project analysing perfume prices.', facts:[['Type','Data analysis']], tags:[], note:'The real charts from the analysis will go here.' }
+];
+const N = S.length, esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const stage = $('stage'), cap = $('cap'), rail = $('rail'), cursor = $('cursor'), page = $('page'), still = $('still');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+rail.innerHTML = S.map((s, i) => `<button type="button" data-i="${i}"><span>${s.intro ? 'Desk' : s.no}</span> ${s.intro ? '' : esc(s.name)}</button>`).join('');
+$('worklist').innerHTML = S.slice(1).map((s, i) => `<li><button type="button" data-i="${i + 1}"><span class="n">${s.no}</span><span class="t">${esc(s.name)}</span><span class="d">${esc(s.kind.join(' · '))}</span></button></li>`).join('');
+
+let cur = -1;
+function caption(i){
+  const s = S[i]; cap.classList.add('out');
+  const words = t => esc(t).split(' ').map(w => `<span>${w}</span>`).join(' ');
+  cap.innerHTML = s.intro
+    ? `<p class="k">${s.kind.map(esc).join('<span aria-hidden="true">·</span>')}</p><h1>${words(s.title)}</h1><p class="l">${esc(s.lead)}</p>`
+    : `<p class="k"><span>${s.no}</span>${s.kind.map(esc).join('<span aria-hidden="true">·</span>')}</p><h2>${words(s.name)}</h2><p class="l">${esc(s.lead)}</p><button class="open" type="button" data-open="${i}">Open the project <span aria-hidden="true">→</span></button>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { cap.querySelectorAll('h1 span,h2 span').forEach((el, k) => el.style.transitionDelay = (k * 60) + 'ms'); cap.classList.remove('out'); }));
+  $('count').textContent = s.intro ? '' : `${s.no} / 05`;
+  $('credit').textContent = s.credit;
+  [...rail.children].forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
+}
+function show(i){ i = Math.max(0, Math.min(N - 1, i)); if (i === cur) return; cur = i; caption(i); gl ? gl.go(i) : (still.src = S[i].img, still.style.opacity = 1); }
+
+/* ---------- project page ---------- */
+function openPage(i){
+  const s = S[i], nx = S[i % (N - 1) + 1];
+  page.innerHTML = `<div class="hero"><img src="${s.img}" alt=""><h2>${esc(s.name)}</h2><button class="close" type="button" id="close">Back to the desk</button></div>
+  <div class="body"><p class="lead">${esc(s.lead)}</p><dl>${s.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+  ${s.tags.length ? `<ul class="tags">${s.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+  <div class="shots">${['Home', 'Main feature', 'Detail'].map(t => `<div class="shot">${t}<br>screenshot from Melike</div>`).join('')}</div>
+  ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
+  <div class="nextp"><span style="font-size:14px;color:#6a5a4a">${s.no} / 05</span><button type="button" id="nextp"><small>Next project</small>${esc(nx.name)}</button></div></div>`;
+  page.classList.add('is-open'); page.setAttribute('aria-hidden', 'false'); page.scrollTop = 0; document.body.style.overflow = 'hidden';
+  $('close').onclick = closePage; $('nextp').onclick = () => { show(S.indexOf(nx)); openPage(S.indexOf(nx)); };
+  $('close').focus({ preventScroll:true }); history.replaceState(null, '', '#work-' + s.no);
+}
+function closePage(){ page.classList.remove('is-open'); page.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; history.replaceState(null, '', '#top'); }
+
+/* ---------- input: the hand moves across the desk ---------- */
+let lastX = 0, vx = 0, mx = .5, my = .5, hold = 0;
+stage.addEventListener('pointermove', e => {
+  const r = stage.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width; my = (e.clientY - r.top) / r.height;
+  vx = e.clientX - lastX; lastX = e.clientX;
+  cursor.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; cursor.classList.add('on');
+  if (e.pointerType === 'mouse' && performance.now() > hold && !e.target.closest('.top,.rail,.open')) show(Math.floor(mx * N * .999));
+  const overOpen = cur > 0 && my < .8 && !e.target.closest('.top,.rail'); cursor.classList.toggle('big', overOpen); cursor.textContent = overOpen ? 'Open' : 'Move';
+}, { passive:true });
+stage.addEventListener('pointerleave', () => cursor.classList.remove('on'));
+stage.addEventListener('click', e => { if (e.target.closest('.top,.rail')) return; const o = e.target.closest('[data-open]'); if (o) return openPage(+o.dataset.open); if (cur > 0 && matchMedia('(pointer:fine)').matches) openPage(cur); });
+cap.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o){ e.stopPropagation(); openPage(+o.dataset.open); } });
+rail.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b){ hold = performance.now() + 1400; show(+b.dataset.i); } });
+$('worklist').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b){ show(+b.dataset.i); openPage(+b.dataset.i); } });
+let tx0 = null; stage.addEventListener('touchstart', e => tx0 = e.touches[0].clientX, { passive:true });
+stage.addEventListener('touchend', e => { if (tx0 == null) return; const d = e.changedTouches[0].clientX - tx0; if (Math.abs(d) > 40) show(cur + (d < 0 ? 1 : -1)); tx0 = null; }, { passive:true });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && page.classList.contains('is-open')) return closePage();
+  if (page.classList.contains('is-open')) return;
+  if (e.key === 'ArrowRight'){ hold = performance.now() + 1400; show(cur + 1); }
+  if (e.key === 'ArrowLeft'){ hold = performance.now() + 1400; show(cur - 1); }
+});
+
+/* ---------- WebGL: liquid transition, parallax, one shared grade ---------- */
+const gl = (() => {
+  const c = document.createElement('canvas'); const g = c.getContext('webgl', { antialias:false, premultipliedAlpha:false });
+  if (!g) return null; stage.prepend(c);
+  const vs = `attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
+  const fs = `precision highp float;varying vec2 v;uniform sampler2D A,B;uniform vec2 R,SA,SB,M;uniform float P,T,V;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p*=2.02;a*=.5;}return s;}
+  vec2 cover(vec2 u,vec2 s){float r=R.x/R.y,i=s.x/s.y;vec2 k=r>i?vec2(1.,i/r):vec2(r/i,1.);return (u-.5)*k+.5;}
+  vec3 grade(vec3 c){c=pow(c,vec3(1.04));float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,.9);c*=vec3(1.04,1.,.93);c=c*1.02-.01;return c;}
+  void main(){
+    vec2 u=v;vec2 par=(M-.5)*vec2(.018,.014);
+    float d=fbm(u*2.6+vec2(T*.03,0.));
+    float edge=u.x*.75+d*.55;float t=smoothstep(P*1.4-.25,P*1.4-.05,edge);t=1.-t;
+    vec2 ua=cover((u-.5)/(1.06+P*.04)+.5+par,SA)+vec2(d-.5)*.12*P;
+    vec2 ub=cover((u-.5)/(1.10-P*.04)+.5+par,SB)-vec2(d-.5)*.12*(1.-P);
+    float sh=V*.00022*sin(3.14159*P);
+    vec3 a=vec3(texture2D(A,ua+vec2(sh,0)).r,texture2D(A,ua).g,texture2D(A,ua-vec2(sh,0)).b);
+    vec3 b=vec3(texture2D(B,ub+vec2(sh,0)).r,texture2D(B,ub).g,texture2D(B,ub-vec2(sh,0)).b);
+    vec3 col=grade(mix(a,b,t));
+    float vig=smoothstep(1.25,.35,length((v-.5)*vec2(1.1,1.)));col*=mix(.62,1.,vig);
+    col+=(h(v*R+T)-.5)*.045;
+    gl_FragColor=vec4(col,1.);}`;
+  const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw g.getShaderInfoLog(o); return o; };
+  const pr = g.createProgram(); g.attachShader(pr, sh(g.VERTEX_SHADER, vs)); g.attachShader(pr, sh(g.FRAGMENT_SHADER, fs)); g.linkProgram(pr); g.useProgram(pr);
+  const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
+  const loc = g.getAttribLocation(pr, 'p'); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+  const U = k => g.getUniformLocation(pr, k);
+  const tex = S.map(() => ({ t:g.createTexture(), w:1, h:1, ok:false }));
+  S.forEach((s, i) => { const im = new Image(); im.onload = () => { const T = tex[i]; g.bindTexture(g.TEXTURE_2D, T.t); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, im);
+    [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach(k => g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE)); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR); T.w = im.naturalWidth; T.h = im.naturalHeight; T.ok = true; }; im.src = s.img; });
+  let from = 0, to = 0, p = 1, pm = [.5, .5], v = 0;
+  const size = () => { const d = Math.min(devicePixelRatio, 2); c.width = stage.clientWidth * d; c.height = stage.clientHeight * d; g.viewport(0, 0, c.width, c.height); };
+  new ResizeObserver(size).observe(stage); size();
+  let t0 = performance.now(), last = t0;
+  (function loop(now){
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (p < 1) p = reduced ? 1 : Math.min(1, p + dt / 1.15);
+    const e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    pm[0] += (mx - pm[0]) * Math.min(1, dt * 3); pm[1] += (my - pm[1]) * Math.min(1, dt * 3); v += (Math.abs(vx) - v) * Math.min(1, dt * 6); vx *= .85;
+    const A = tex[from], B = tex[to];
+    g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, A.t); g.uniform1i(U('A'), 0);
+    g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, B.t); g.uniform1i(U('B'), 1);
+    g.uniform2f(U('R'), c.width, c.height); g.uniform2f(U('SA'), A.w, A.h); g.uniform2f(U('SB'), B.w, B.h);
+    g.uniform2f(U('M'), reduced ? .5 : pm[0], reduced ? .5 : 1 - pm[1]); g.uniform1f(U('P'), e); g.uniform1f(U('T'), (now - t0) / 1000); g.uniform1f(U('V'), reduced ? 0 : Math.min(v, 40));
+    g.drawArrays(g.TRIANGLE_STRIP, 0, 4); requestAnimationFrame(loop);
+  })(t0);
+  return { go(i){ from = p < 1 ? to : to; from = to; to = i; p = 0; } };
+})();
+if (!gl){ still.style.opacity = 1; }
+const m = location.hash.match(/^#work-0?([1-5])$/);
+show(m ? +m[1] : 0); if (m) openPage(+m[1]);
+}
+</script>
+</body>
+</html>
