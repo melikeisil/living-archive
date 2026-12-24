@@ -18,7 +18,7 @@ The site lives in this folder: `prototype/personal-universe`. Publish the folder
 Pages only serves a repository's root or its `/docs` folder. To serve this folder, use a GitHub Actions workflow that deploys `prototype/personal-universe`.
 
 **After the first deploy**
-Once the site has its final address, change `og:image` in `index.html` to the full URL (for example `https://your-domain.com/assets/og.jpg`), so link previews show the image everywhere.
+The live address is https://melikeisilutal.com. If it ever changes, update `og:image` and `og:url` in `index.html` to the new full URL.
 
 ## Updating content
 
