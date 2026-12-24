@@ -533,7 +533,7 @@ window.CONTENT = {
   /* Visual diary — only photographs Melike took and chose to share. Show date/camera/note only if she gives them.
      { img: 'assets/img/…jpg', title: '', date: '', camera: '', note: '', alt: 'what the photo shows' } */
   diary: [
-    {"img": "assets/img/diary-01.jpg", "thumb": "assets/img/diary-01-s.jpg", "w": 900, "h": 1347, "alt": "Self-portrait in a mirror, holding a camera, in a burgundy dress"},
+    {"img": "assets/img/diary-45.jpg", "thumb": "assets/img/diary-45-s.jpg", "w": 900, "h": 1200, "alt": "Me behind the camera, in front of an old stone building"},
     {"img": "assets/img/diary-10.jpg", "thumb": "assets/img/diary-10-s.jpg", "w": 844, "h": 1400, "alt": "A ship silhouetted against an orange sunset"},
     {"img": "assets/img/diary-07.jpg", "thumb": "assets/img/diary-07-s.jpg", "w": 900, "h": 1200, "alt": "A hot-air balloon glowing before dawn"},
     {"img": "assets/img/diary-29.jpg", "thumb": "assets/img/diary-29-s.jpg", "w": 900, "h": 405, "alt": "A record player among monstera plants on a café terrace"},

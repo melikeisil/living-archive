@@ -152,6 +152,7 @@
     "Sides": "Yüzler",
     "Go to": "Git:",
     "Side A opens with": "A yüzü şununla açılıyor:",
+    "Me behind the camera, in front of an old stone building": "Eski bir taş binanın önünde, kameranın arkasındayım",
     "An orange sunset under heavy clouds, between buildings": "Binaların arasında, ağır bulutların altında turuncu gün batımı",
     "Photographs I took myself — cats, coastlines, city light and the small things I stop for.": "Kendi çektiğim fotoğraflar — kediler, kıyılar, şehrin ışığı ve durup baktığım küçük şeyler.",
     "Through my <em>lens.</em>": "Benim <em>objektifimden.</em>",
