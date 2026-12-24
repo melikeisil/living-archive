@@ -21,6 +21,8 @@ Most changes only touch two files. You don't need to edit the layout.
 - `content/content.js` — all text and data: profile, projects, chapters, Sound shelves, moodboards, visual diary, experience and skills.
 - `content/i18n.js` — Turkish translations. When you add an English sentence in `content.js`, add its Turkish version here.
 
+After changing `content.js` or `i18n.js`, bump the `?v=` number on their `<script>` tags in `index.html` so browsers load the new version instead of a cached one.
+
 Common edits:
 - **Project:** copy an entry in `projects` and change its fields. It appears on Home, Work and Archive, and gets its own page at `#/work/<slug>`.
 - **Photo in the visual diary:** add the image and a smaller `-s.jpg` copy to `assets/img/`, then add an entry to `diary`.
